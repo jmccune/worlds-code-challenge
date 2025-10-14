@@ -19,7 +19,8 @@ async def connect():
         print(response)
 
         # Define the subscription query
-        subscribeMessage = {"id":"f9411500-0af6-410e-b3cc-91d9de4f5850","type":"subscribe","payload":{"query":"# subscription NewDetectionActivity {\n#   detectionActivity(filter: {dataSourceId: {eq: \"4ae953d5-d3a6-4f70-8b5a-0873a40f518b\"}})\n#    {\n#     timestamp\n#   }\n# }\n\n# subscription NewDetectionActivity {\n#   detectionActivity(filter: {tag: {eq: \"car\"}})\n#    {\n#     track { id }\n#   }\n# }\n\n\nsubscription NewDetectionActivity {\n  detectionActivity\n   {\n    timestamp\n    direction\n  }\n}\n\n# subscription getTrackChanges{\n#   tracks {\n#     state\n#     message { id tag }\n#   }\n# }","operationName":"NewDetectionActivity"}}
+        subscribeMessage = {"id":"f9411500-0af6-410e-b3cc-91d9de4f5850","type":"subscribe",
+                            "payload":{"query":"# subscription NewDetectionActivity {\n#   detectionActivity(filter: {dataSourceId: {eq: \"4ae953d5-d3a6-4f70-8b5a-0873a40f518b\"}})\n#    {\n#     timestamp\n#   }\n# }\n\n# subscription NewDetectionActivity {\n#   detectionActivity(filter: {tag: {eq: \"car\"}})\n#    {\n#     track { id }\n#   }\n# }\n\n\nsubscription NewDetectionActivity {\n  detectionActivity\n   {\n    timestamp\n    direction\n  }\n}\n\n# subscription getTrackChanges{\n#   tracks {\n#     state\n#     message { id tag }\n#   }\n# }","operationName":"NewDetectionActivity"}}
 
 
         await websocket.send(json.dumps(subscribeMessage))
