@@ -1,22 +1,8 @@
-import os
-
-from dotenv import load_dotenv
 from gql import Client, gql
-from gql.transport.aiohttp import AIOHTTPTransport
 
-load_dotenv()
+from common.worlds_transport import get_graphql_transport
 
-token_id= os.getenv('TOKEN_ID')
-token_value= os.getenv('TOKEN_VALUE')
-
-# Select your transport with a defined url endpoint
-transport = AIOHTTPTransport(
-    url="https://developer.microsoft.worlds.io/api/graphql",
-    headers = {'X-Token-Id':token_id,'X-Token-Value':token_value})
-
-# Create a GraphQL client using the defined transport
-client = Client(transport=transport)
-
+client = Client(transport=get_graphql_transport())
 queries=[
     """
     query getTracks{ 
