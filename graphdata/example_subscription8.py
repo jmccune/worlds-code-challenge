@@ -1,4 +1,3 @@
-
 import asyncio
 import uuid
 
@@ -30,18 +29,18 @@ async def establish_subscription(gql_subscription_query):
 
         query = gql(gql_subscription_query).payload
 
-
         # Define the subscription query
         subscribeMessage = {
-            "id": str(uuid.uuid4()), #client subscription id
+            "id": str(uuid.uuid4()),  # client subscription id
             "type": "subscribe",
             "payload": {
-            "query": query["query"]}}
+                "query": query["query"]}}
 
         await websocket.send(json.dumps(subscribeMessage))
         while True:
             response = await websocket.recv()
             print("Received:", response)
+
 
 if __name__ == "__main__":
     asyncio.run(establish_subscription("""    

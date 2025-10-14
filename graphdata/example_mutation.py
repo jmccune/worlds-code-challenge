@@ -1,11 +1,11 @@
 import json
 
-from gql import Client, gql, GraphQLRequest
+from gql import GraphQLRequest
 
-from common.worlds_transport import get_graphql_transport
+from common.worlds_transport import get_graphql_client
 
-client = Client(transport=get_graphql_transport())
-query_string=""" mutation createTestEvent( $event_creation:CreateEventInput! ) {
+
+query_string = """ mutation createTestEvent( $event_creation:CreateEventInput! ) {
             createEvent(event:$event_creation) {
                 id
             }
@@ -20,11 +20,11 @@ variables_json = json.loads("""
     }
 }""")
 
+
 def run_mutation():
     query = GraphQLRequest(query_string, variable_values=variables_json)
-    result = client.execute(query)
+    result = get_graphql_client().execute(query)
     print(result)
-
 
 if __name__ == "__main__":
     run_mutation()
