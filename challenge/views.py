@@ -45,3 +45,6 @@ def aggregation_query_view(request):
 
     return render(request, "challenge/aggregation_view_template.html", context)
 
+
+
+

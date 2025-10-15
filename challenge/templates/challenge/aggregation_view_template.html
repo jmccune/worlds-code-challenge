@@ -39,41 +39,7 @@
         </div>
     </form>
 
-    <div id="results" class="mt-4">
-        <h3>Results</h3>
-
-        {% if results %}
-            <div class="table-responsive">
-                <table class="table table-striped">
-                    <thead>
-                        <tr>
-                            <!-- Replace with your actual result columns -->
-                            <th>ID</th>
-                            <th>Name</th>
-                            <th>Value</th>
-                            <th>Timestamp</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for result in results %}
-                        <tr>
-                            <!-- Replace with your actual result fields -->
-                            <td>{{ result.id }}</td>
-                            <td>{{ result.name }}</td>
-                            <td>{{ result.value }}</td>
-                            <td>{{ result.timestamp }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-
-        {% else %}
-            <div class="alert alert-info">
-                No results found. Please adjust your query parameters and try again.
-            </div>
-        {% endif %}
-    </div>
+    <h4> Note: Larger queries longer to execute and pull/aggregate the data. </h4>
 </div>
 
 <script>

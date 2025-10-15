@@ -27,7 +27,7 @@ QUERY_PAGER_CALL_SAFETY_LIMIT = 1000
 class PagerHandler(ABC):
     # Return of True or None means processing should continue
     @abstractmethod
-    def process_result(
+    def process_page(
         self, result_dict: Dict[str, any], has_more: bool
     ) -> bool | None:
         pass
@@ -60,7 +60,7 @@ def run_query_pager(query_template: str, pager_handler: PagerHandler):
         end_cursor = pageinfo_endcursor.find(result)[0].value
         should_continue = has_next
 
-        handler_should_continue = pager_handler.process_result(result, has_next)
+        handler_should_continue = pager_handler.process_page(result, has_next)
         if handler_should_continue is None:
             handler_should_continue = True
         should_continue = should_continue and handler_should_continue
@@ -76,10 +76,10 @@ class PagerHandlerExample(PagerHandler):
     def __init__(self):
         self.count = 0
 
-    def process_result(self, result: Dict[str, any], has_more: bool) -> bool | None:
+    def process_page(self, result: Dict[str, any], has_more: bool) -> bool | None:
         self.count += 1
         print(
-            f"Handler Recieved: {self.count}: "
+            f"Handler Received: {self.count}: "
             + truncate_string(json.dumps(result), 100)
         )
         return self.count < 50

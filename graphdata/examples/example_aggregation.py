@@ -62,7 +62,7 @@ class Aggregator(PagerHandler):
         for k, v in filter_terms.items():
             self.filter_expressions[k] = parse(k)
 
-    def process_result(
+    def process_page(
         self, result_dict: Dict[str, any], has_more: bool
     ) -> bool | None:
         # print(f"PROCESSING RESULTS... {has_more}")
