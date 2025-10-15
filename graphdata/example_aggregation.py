@@ -26,16 +26,16 @@ query_template = """
 # Example Response (for understanding the jsonPath expressions)
 # See file: aggregation_verification_info.json
 
-type_extraction = parse('$.data.tracks.edges[*].node.dataSource.type')
-tag_extraction = parse('$.data.tracks.edges[*].node.tag')
-detection_extraction = parse('$.data.tracks.edges[*].node.detections')
+type_extraction = parse('$.tracks.edges[*].node.dataSource.type')
+tag_extraction = parse('$.tracks.edges[*].node.tag')
+detection_extraction = parse('$.tracks.edges[*].node.detections')
 
 
 #TODO: Expand upward once done developing.
-SAFETY_LIMIT = 100
+SAFETY_LIMIT = 200
 
 class Aggregator(PagerHandler):
-    def __init__(self):
+    def __init__(self, from_time: datetime.datetime, to_time: datetime.datetime):
         self.aggregation_data = {
             'records_processed':0,
             'tag_counts': {},
@@ -44,8 +44,11 @@ class Aggregator(PagerHandler):
             'max_per_track': 0,
             'total_detections': 0
         }
+        self.from_time = from_time
+        self.to_time = to_time
 
     def process_result(self, result_dict: Dict[str, any], has_more: bool) -> bool | None:
+        #print(f"PROCESSING RESULTS... {has_more}")
         self.add_to_aggregation(result_dict)
         if self.aggregation_data['records_processed'] >= SAFETY_LIMIT:
             print(f"Processed more than we should have.  Have hit the SAFETY_LIMIT of {SAFETY_LIMIT} records. Concluding aggregation!")
@@ -58,10 +61,14 @@ class Aggregator(PagerHandler):
         return self.aggregation_data['records_processed'] < SAFETY_LIMIT
 
     def display_results(self):
+        print("========== Displaying Results =============")
+        print(f"From: {self.from_time}  To: {self.to_time}")
+        print("=------------------------------------------")
         print(json.dumps(self.aggregation_data))
 
     def add_to_aggregation(self, result_dict: Dict[str, any]):
         self.aggregation_data['records_processed'] += 1
+        #print(result_dict)
 
         types = [match.value for match in type_extraction.find(result_dict)]
         self.increment_dictionary_counts(types, self.aggregation_data['data_source_counts'])
@@ -95,16 +102,17 @@ def gather_aggregation_info(page_size: int, from_time: datetime.datetime, minute
                                      )
 
     print(query_template_with_timescope)
-    aggregator = Aggregator()
+    aggregator = Aggregator(from_time, to_time)
     run_query_pager(query_template_with_timescope, aggregator)
 
 
-if __name__ == "__main2__":
+if __name__ == "__main__":
     #from_time = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(minutes=20)
     from_time = datetime.datetime.fromisoformat("2025-10-14T07:01:00.000+00") - datetime.timedelta(minutes=1)
-    gather_aggregation_info(50,from_time,1)
+    gather_aggregation_info(20,from_time,1)
 
-if __name__ == "__main__":
+
+if __name__ == "__main2__":
     aggregator = Aggregator()
     aggregator.process_result(tmp_result_dict, False)
     aggregator.display_results()

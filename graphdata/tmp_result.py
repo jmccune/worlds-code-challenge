@@ -1,5 +1,4 @@
 tmp_result_dict = {
-  "data": {
     "tracks": {
       "pageInfo": {
         "hasNextPage": False
@@ -3457,5 +3456,4 @@ tmp_result_dict = {
         }
       ]
     }
-  }
 }

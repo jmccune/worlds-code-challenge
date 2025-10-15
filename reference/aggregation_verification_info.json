@@ -1,5 +1,4 @@
 {
-  "data": {
     "tracks": {
       "pageInfo": {
         "hasNextPage": false
@@ -3457,5 +3456,4 @@
         }
       ]
     }
-  }
 }
