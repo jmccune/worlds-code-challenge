@@ -1,5 +1,6 @@
 import json
 import datetime
+import sys
 from typing import Dict
 
 from jsonpath_ng import parse
@@ -26,17 +27,17 @@ query_template = """
 # Example Response (for understanding the jsonPath expressions)
 # See file: aggregation_verification_info.json
 
+node_extraction = parse('$.tracks.edges[*].node')
 type_extraction = parse('$.tracks.edges[*].node.dataSource.type')
 tag_extraction = parse('$.tracks.edges[*].node.tag')
 detection_extraction = parse('$.tracks.edges[*].node.detections')
 
-
-#TODO: Expand upward once done developing.
-SAFETY_LIMIT = 200
+SAFETY_LIMIT = 1000
 
 class Aggregator(PagerHandler):
     def __init__(self, from_time: datetime.datetime, to_time: datetime.datetime):
-        self.aggregation_data = {
+        self.aggregation_data: Dict[str, any] = {
+            'pages_processed': 0,
             'records_processed':0,
             'tag_counts': {},
             'data_source_counts':{},
@@ -50,15 +51,23 @@ class Aggregator(PagerHandler):
     def process_result(self, result_dict: Dict[str, any], has_more: bool) -> bool | None:
         #print(f"PROCESSING RESULTS... {has_more}")
         self.add_to_aggregation(result_dict)
-        if self.aggregation_data['records_processed'] >= SAFETY_LIMIT:
+        if self.aggregation_data['pages_processed'] >= SAFETY_LIMIT:
             print(f"Processed more than we should have.  Have hit the SAFETY_LIMIT of {SAFETY_LIMIT} records. Concluding aggregation!")
-            self.display_results()
+            self.finalize_results()
             print(f"Having displayed results, the aggregation is done.  Note: EXCEEDED SAFETY LIMIT")
 
         if not has_more:
-            self.display_results()
+            self.finalize_results()
 
-        return self.aggregation_data['records_processed'] < SAFETY_LIMIT
+        return self.aggregation_data['pages_processed'] < SAFETY_LIMIT
+
+    def finalize_results(self):
+
+        self.aggregation_data['avg_detections_per_track'] =\
+            self.aggregation_data['total_detections'] / self.aggregation_data['records_processed']
+
+        self.display_results()
+
 
     def display_results(self):
         print("========== Displaying Results =============")
@@ -67,8 +76,11 @@ class Aggregator(PagerHandler):
         print(json.dumps(self.aggregation_data))
 
     def add_to_aggregation(self, result_dict: Dict[str, any]):
-        self.aggregation_data['records_processed'] += 1
+        self.aggregation_data['pages_processed'] += 1
         #print(result_dict)
+
+        nodes = [match.value for match in node_extraction.find(result_dict)]
+        self.aggregation_data['records_processed'] += len(nodes)
 
         types = [match.value for match in type_extraction.find(result_dict)]
         self.increment_dictionary_counts(types, self.aggregation_data['data_source_counts'])
@@ -107,9 +119,15 @@ def gather_aggregation_info(page_size: int, from_time: datetime.datetime, minute
 
 
 if __name__ == "__main__":
-    #from_time = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(minutes=20)
-    from_time = datetime.datetime.fromisoformat("2025-10-14T07:01:00.000+00") - datetime.timedelta(minutes=1)
-    gather_aggregation_info(20,from_time,1)
+    try:
+        time_delta_in_minutes = 180
+        #from_time = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(minutes=time_delta_in_minutes)
+        #from_time = datetime.datetime.fromisoformat("2025-10-14T07:01:00.000+00") - datetime.timedelta(minutes=time_delta_in_minutes)
+        from_time = datetime.datetime.fromisoformat("2025-10-14T16:00:00.000+00") - datetime.timedelta(minutes=time_delta_in_minutes)
+        gather_aggregation_info(200,from_time,time_delta_in_minutes)
+    except:  # catch *all* exceptions
+        e = sys.exc_info()[0]
+        print(f"Error: {e}")
 
 
 if __name__ == "__main2__":
