@@ -16,6 +16,8 @@ from common.worlds_transport import get_graphql_client
 pageinfo_hasnext = parse('$.*.pageInfo.hasNextPage')
 pageinfo_endcursor = parse('$.*.pageInfo.endCursor')
 
+QUERY_PAGER_CALL_SAFETY_LIMIT = 1000
+
 class PagerHandler(ABC):
     #Return of True or None means processing should continue
     @abstractmethod
@@ -24,7 +26,7 @@ class PagerHandler(ABC):
 
 
 
-def run_query_pager(query_template: str, handler:PagerHandler):
+def run_query_pager(query_template: str, pager_handler:PagerHandler):
     if query_template.find("$PAGEINFO") == -1:
         raise Exception("query_template does not contain a '$PAGEINFO' placeholder")
     if query_template.find("$AFTER") == -1:
@@ -34,11 +36,16 @@ def run_query_pager(query_template: str, handler:PagerHandler):
     query_string = query_template.replace("$PAGEINFO", page_info).replace("$AFTER", "")
 
     should_continue= True
-    while should_continue:
+    call_count=0
+    while should_continue and call_count < QUERY_PAGER_CALL_SAFETY_LIMIT:
         query = gql(query_string)
 
         #Query GraphQL
         result = get_graphql_client().execute(query)
+
+        call_count += 1
+        if call_count%10 == 0:
+            print(f"Query Pager now has executed query {call_count} times")
 
         # Determine whether there's another page
         has_next = pageinfo_hasnext.find(result)[0].value
@@ -46,7 +53,7 @@ def run_query_pager(query_template: str, handler:PagerHandler):
         end_cursor = pageinfo_endcursor.find(result)[0].value
         should_continue = has_next
 
-        handler_should_continue = page_handler.process_result(result, has_next)
+        handler_should_continue = pager_handler.process_result(result, has_next)
         if handler_should_continue is None:
             handler_should_continue = True
         should_continue = should_continue and handler_should_continue
@@ -61,8 +68,8 @@ class PagerHandlerExample(PagerHandler):
         self.count = 0
 
     def process_result(self,  result:Dict[str,any], has_more:bool) -> bool|None:
-        print(f"Received: {self.count}: "+truncate_string(json.dumps(result),100))
         self.count += 1
+        print(f"Handler Recieved: {self.count}: "+truncate_string(json.dumps(result),100))
         return self.count < 50
 
 example_query =     """
