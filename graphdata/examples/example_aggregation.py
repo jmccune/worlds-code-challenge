@@ -1,13 +1,11 @@
 import json
 import datetime
 import sys
-from array import ArrayType
 from typing import Dict, Any, List
 
 from jsonpath_ng import parse
 
-from graphdata.query_pager import PagerHandler, run_query_pager
-from graphdata.tmp_result import tmp_result_dict
+from graphdata.query_page_aggregator import PagerHandler, run_query_pager
 
 query_template = """
     query getTracks { 
@@ -194,11 +192,11 @@ if __name__ == "__main__":
 
 
 # For manual regression testing...
-if __name__ == "__main2__":
-    aggregator = Aggregator(
-        from_time=datetime.datetime.now(datetime.timezone.utc),
-        to_time=datetime.datetime.now(datetime.timezone.utc)
-        + datetime.timedelta(minutes=10),
-    )
-    aggregator.process_result(tmp_result_dict, False)
-    aggregator.display_results()
+# if __name__ == "__main2__":
+#     aggregator = Aggregator(
+#         from_time=datetime.datetime.now(datetime.timezone.utc),
+#         to_time=datetime.datetime.now(datetime.timezone.utc)
+#         + datetime.timedelta(minutes=10),
+#     )
+#     aggregator.process_result(tmp_result_dict, False)
+#     aggregator.display_results()

@@ -1,5 +1,7 @@
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseRedirect
+from django.shortcuts import render
 
+from challenge.forms import QueryForm
 from challenge.models import Datasource
 from graphdata.load_datasources import load_datasources
 
@@ -15,4 +17,31 @@ def load_datasources_page(request):
 
     except:
         return HttpResponse("Error loading Datasources - are they already loaded?")
+
+
+def baseview(request):
+    context = {}
+    return render(request, "challenge/base.html", context)
+
+def aggregation_query_view(request):
+    results=None
+
+    if request.method == "POST":
+
+        # create a form instance and populate it with data from the request:
+        form = QueryForm(request.POST)
+
+        # check whether it's valid:
+        if form.is_valid():
+            results = [ "HELLO", "FINE"]
+            # redirect to a new URL:
+            #return HttpResponseRedirect("/thanks/")
+    else:
+        form = QueryForm()
+
+    context = { 'queryForm': form}
+    if results is not None:
+        context['results'] = results
+
+    return render(request, "challenge/aggregation_view_template.html", context)
 
