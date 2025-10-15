@@ -1,7 +1,12 @@
 #
 # The goal of this is to page through data of queries.
 #
-# The query should be structured to have a placeholder $PAGEINFO
+# The query should be structured to have a placeholder $PAGEINFO and $AFTER
+# The client should define an extension of the PageHandler class defined below.
+# Each "page" will be passed to the handler with the results of the query."
+#
+# See the main / run this file for an example execution.
+#
 import json
 from abc import abstractmethod, ABC
 from typing import Dict
@@ -61,6 +66,8 @@ def run_query_pager(query_template: str, pager_handler:PagerHandler):
             #set up next query
             after_str = ' after: "' + end_cursor + '" '
             query_string = query_template.replace("$PAGEINFO", page_info).replace("$AFTER", after_str)
+
+
 
 
 class PagerHandlerExample(PagerHandler):
