@@ -1,0 +1,90 @@
+{% extends "challenge/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2> Aggregation Creation Form </h2>
+
+    <form method="post" id="queryForm" name="QueryForm" class="mb-4">
+        {% csrf_token %}
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="queryName" class="form-label">Query Name:</label>
+                <input type="text" class="form-control" id="queryName" name="queryName" required>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-3 mb-3">
+                <label for="pageSize" class="form-label">Page Size:</label>
+                <select class="form-select" id="pageSize" name="pageSize" required>
+                    <option value="250">250</option>
+                    <option value="100">100</option>
+                    <option value="50">50</option>
+                </select>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <label for="startTime" class="form-label">Start Time:</label>
+                <input type="datetime-local" class="form-control" id="startTime" name="startTime"  required></input>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <label for="duration" class="form-label">Duration (minutes):</label>
+                <input type="number" class="form-control" id="duration" name="duration" min="1" value="10" required>
+            </div>
+
+            <div class="col-md-3 mb-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">Execute Query</button>
+            </div>
+        </div>
+         <div class="row">
+            <div class="col-md-10 mb-2">
+                <label for="filterTerms" class="form-label">(Optional) Filter Terms</label>
+                <textarea class="form-control" id="filterTerms" name="filterTerms" rows="5" cols="80">
+                </textarea>
+                <label> Example:</label>
+                <span> datasource ids must be the uuid of the datasource (db has them if you've run the loader).</span>
+                <span> the datasource id represents: "Bourbon Street Cam" </span>
+                <pre>
+                     {
+                        "$.tag": ["black_and_yellow_vest", "safety_barrier"],
+                        "$.dataSource.id": ["4ae953d5-d3a6-4f70-8b5a-0873a40f518b"]
+                     }
+                </pre>
+            </div>
+        </div>
+    </form>
+
+    <h4> Note: </h4>
+    <ul>
+        <li> Larger queries longer to execute and pull/aggregate the data.</li>
+        <li> You will be taken to a page to view completed queries...</li>
+    </ul>
+</div>
+
+<script>
+    // Initialize date picker with current date and time
+    document.addEventListener('DOMContentLoaded', function() {
+        // Set default start time to current datetime
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+
+        const defaultStartTime = `${year}-${month}-${day}T${hours}:${minutes}`;
+        document.getElementById('startTime').value = defaultStartTime;
+
+        // Form validation
+        document.getElementById('queryForm').addEventListener('submit', function(event) {
+            const duration = document.getElementById('duration').value;
+
+            if (parseInt(duration) <= 0) {
+                event.preventDefault();
+                alert('Duration must be a positive number');
+            }
+        });
+    });
+</script>
+{% endblock %}
