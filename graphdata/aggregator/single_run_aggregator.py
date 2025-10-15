@@ -148,9 +148,9 @@ class SingleRunAggregator(PagerHandler):
         track_entity.data_source_id = data_source_id
         track_entity.start_time = track_node["startTime"]
         track_entity.end_time = track_node["endTime"]
-        track_entity.detection_count = num_detections
+        track_entity.num_detections = num_detections
         track_entity.video_url = self.__safe_get(track_node, "video", "url")
-        track_entity.aggregator_query = self.aggregator_query
+        track_entity.aggregation_query = self.aggregator_query
 
         self.track_records_to_write.append(track_entity)
 
