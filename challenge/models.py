@@ -11,7 +11,9 @@ class Datasource(models.Model):
     type = models.CharField(max_length=200)
     zones = models.CharField(max_length=200)
     capture_date = models.DateTimeField("date captured into our local db")
-    #Future: Update_date
+
+    def __str__(self):
+        return f"Datasource: {self.gql_id} {self.name} type: {self.type} zones: {self.zones}"
 
 
 class Track(models.Model):
