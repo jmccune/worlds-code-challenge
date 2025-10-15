@@ -4,6 +4,7 @@ Builds on the example_aggregation.py to aggregate & write to the database.
 This routine will gather the same metrics as the example, but will store it all for after-the-fact
 visualization in the UI.
 """
+import json
 from datetime import timezone, datetime
 from typing import Dict, Any
 
@@ -26,7 +27,7 @@ query_template = """
         edges {
   		    node { id, tag, dataSource { id }, startTime, endTime 
                 detections { timestamp }
-                videoUrl
+                video { url } 
             }
         }
     }
@@ -34,7 +35,7 @@ query_template = """
 
 # Extract main record
 tracks_extractor = parse("$.tracks.edges[*].node")
-detection_extractor = parse("$.[*].detections")
+detection_extractor = parse("$.detections.[*]")
 
 """
 Will aggregate results writing tracks (with detection counts) & counting tags & data sources.
@@ -47,8 +48,9 @@ class SingleRunAggregator(PagerHandler):
         self.track_records_to_write = []
 
         self.query_template_for_pager = query_template
-        for k,v in aggregator_query.parameters:
-            self.query_template_for_pager = self.query_template_for_pager.replace(f"${k}", v)
+        print(f"INfo: json.dumps({self.aggregator_query.parameters})")
+        for k,v in aggregator_query.parameters.items():
+            self.query_template_for_pager = self.query_template_for_pager.replace(f"{k}", str(v))
 
         self.filter_terms = aggregator_query.parameters.get(FILTER_TERMS, {})
         self.filter_expressions = {}
@@ -83,12 +85,14 @@ class SingleRunAggregator(PagerHandler):
         for track in capture_tracks:
             self.__process_track(track)
 
+        #Don't let this accumulate too much before we write.
         self.__write_localdb_tracks_batch()
 
         if not has_more:
             self.__finalize_results()
 
-        return True
+        print(f"Processed page {self.data.pages_processed}")
+        return has_more
 
     def __filter_out_excluded_tracks(self, nodes):
         def apply_filter_expressions(node):
@@ -111,6 +115,16 @@ class SingleRunAggregator(PagerHandler):
         self.__write_track(track,data_source_id, num_detections)
 
     def __finalize_results(self):
+        self.aggregator_query.end_time= datetime.now(timezone.utc)
+
+        json_results = self.data.get_as_json()
+        print("========== Displaying Results =============")
+        print(json.dumps(self.aggregator_query.parameters))
+        print("=------------------------------------------")
+        print(f"Aggregation Results: {json.dumps(json_results)}")
+
+        self.aggregator_query.result = json_results
+        self.aggregator_query.save()
         pass
 
     @staticmethod
@@ -129,8 +143,7 @@ class SingleRunAggregator(PagerHandler):
     def __write_track(self, track_node,data_source_id, num_detections):
 
         track_entity = Track()
-        track_entity.pk = track_node["id"]
-        track_entity.track_id = track_node["id"]
+        track_entity.cql_node = track_node["id"]
         track_entity.tag = track_node["tag"]
         track_entity.data_source_id = data_source_id
         track_entity.start_time = track_node["startTime"]

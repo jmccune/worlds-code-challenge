@@ -3,6 +3,7 @@ from django.shortcuts import render
 
 from challenge.forms import QueryForm
 from challenge.models import Datasource
+from graphdata.aggregator.do_run_aggregation import do_small_verification_run_aggregation
 from graphdata.load_datasources import load_datasources
 
 
@@ -18,6 +19,9 @@ def load_datasources_page(request):
     except:
         return HttpResponse("Error loading Datasources - are they already loaded?")
 
+def run_aggregation_query(request):
+    do_small_verification_run_aggregation()
+    return HttpResponse("Ran Aggregation Query")
 
 def baseview(request):
     context = {}

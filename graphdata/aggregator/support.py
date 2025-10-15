@@ -7,6 +7,7 @@ class NumericalStatsData:
         self.min = 1000000
         self.max = -1
         self.num_seen = 0
+        self.sum_total = 0
 
     def add(self, value:int):
         if value < self.min:
@@ -14,6 +15,17 @@ class NumericalStatsData:
         if value > self.max:
             self.max = value
         self.num_seen += 1
+        self.sum_total += value
+
+    def get_as_json(self):
+
+        return {
+            "min": self.min,
+            "max": self.max,
+            "num_seen": self.num_seen,
+            "sum_total": self.sum_total,
+            "average": self.sum_total / self.num_seen
+        }
 
 
 class AggregationData:
@@ -50,3 +62,13 @@ class AggregationData:
             dictionary[item] = 1
         else:
             dictionary[item] = dictionary[item] + 1
+
+    def get_as_json(self):
+        return {
+            "pages_processed": self.pages_processed,
+            "all_tracks: ": self.all_tracks_processed,
+            "processed_tracks": self.filtered_tracks_processed,
+            "tag_counts": self.tag_counts,
+            "data_source_counts": self.data_source_counts,
+            "detection_stats": self.detection_stats.get_as_json()
+        }
