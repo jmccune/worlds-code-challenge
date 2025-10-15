@@ -33,7 +33,6 @@ but it's an easy way to incorporate a database & easily see the data
 using DJango's tooling.
 
 
-
 # TODO:
  * THe docker only runs in development mode and would need to be productionized.
  * Passwords are not secure-- and more time would need to be spent making environment appropriate & secure.
