@@ -18,20 +18,22 @@ from common.utils import truncate_string
 from common.worlds_transport import get_graphql_client
 
 
-pageinfo_hasnext = parse('$.*.pageInfo.hasNextPage')
-pageinfo_endcursor = parse('$.*.pageInfo.endCursor')
+pageinfo_hasnext = parse("$.*.pageInfo.hasNextPage")
+pageinfo_endcursor = parse("$.*.pageInfo.endCursor")
 
 QUERY_PAGER_CALL_SAFETY_LIMIT = 1000
 
+
 class PagerHandler(ABC):
-    #Return of True or None means processing should continue
+    # Return of True or None means processing should continue
     @abstractmethod
-    def process_result(self, result_dict:Dict[str,any], has_more:bool) -> bool|None:
+    def process_result(
+        self, result_dict: Dict[str, any], has_more: bool
+    ) -> bool | None:
         pass
 
 
-
-def run_query_pager(query_template: str, pager_handler:PagerHandler):
+def run_query_pager(query_template: str, pager_handler: PagerHandler):
     if query_template.find("$PAGEINFO") == -1:
         raise Exception("query_template does not contain a '$PAGEINFO' placeholder")
     if query_template.find("$AFTER") == -1:
@@ -40,16 +42,16 @@ def run_query_pager(query_template: str, pager_handler:PagerHandler):
     page_info = "pageInfo { hasNextPage endCursor }"
     query_string = query_template.replace("$PAGEINFO", page_info).replace("$AFTER", "")
 
-    should_continue= True
-    call_count=0
+    should_continue = True
+    call_count = 0
     while should_continue and call_count < QUERY_PAGER_CALL_SAFETY_LIMIT:
         query = gql(query_string)
 
-        #Query GraphQL
+        # Query GraphQL
         result = get_graphql_client().execute(query)
 
         call_count += 1
-        if call_count%10 == 0:
+        if call_count % 10 == 0:
             print(f"Query Pager now has executed query {call_count} times")
 
         # Determine whether there's another page
@@ -63,23 +65,27 @@ def run_query_pager(query_template: str, pager_handler:PagerHandler):
             handler_should_continue = True
         should_continue = should_continue and handler_should_continue
         if should_continue:
-            #set up next query
+            # set up next query
             after_str = ' after: "' + end_cursor + '" '
-            query_string = query_template.replace("$PAGEINFO", page_info).replace("$AFTER", after_str)
-
-
+            query_string = query_template.replace("$PAGEINFO", page_info).replace(
+                "$AFTER", after_str
+            )
 
 
 class PagerHandlerExample(PagerHandler):
     def __init__(self):
         self.count = 0
 
-    def process_result(self,  result:Dict[str,any], has_more:bool) -> bool|None:
+    def process_result(self, result: Dict[str, any], has_more: bool) -> bool | None:
         self.count += 1
-        print(f"Handler Recieved: {self.count}: "+truncate_string(json.dumps(result),100))
+        print(
+            f"Handler Recieved: {self.count}: "
+            + truncate_string(json.dumps(result), 100)
+        )
         return self.count < 50
 
-example_query =     """
+
+example_query = """
     query getTracks{ 
 	tracks(first: 10     	    		     		 
     	   filter: { time: { between: ["2025-10-14T07:00:00.000+00", "2025-10-14T07:05:00.000+00"] }}

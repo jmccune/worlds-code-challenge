@@ -38,8 +38,10 @@ queries = [
                }
            }
        }
-   }"""
+   }""",
 ]
+
+
 def run_queries():
     for query_string in queries:
         query = gql(query_string)
@@ -49,4 +51,3 @@ def run_queries():
 
 if __name__ == "__main__":
     run_queries()
-
