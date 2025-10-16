@@ -44,7 +44,7 @@ using DJango's tooling.
 # Out of Scope
  * Testing
  * Productionization
- * Making this all user friendly all in the UI.
+ * Making this all user friendly all in the UI (e.g. home/user/etc. pages)
  * Using threading to allow the query creation to happen in the background.
 
 # TODO:

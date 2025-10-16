@@ -20,9 +20,10 @@ from django.urls import path
 
 from django.contrib import admin
 from django.urls import include, path
+from django.views.generic import RedirectView
 
 urlpatterns = [
-    path("app/", include("challenge.urls")),
+    path("", RedirectView.as_view(url='worlds/', permanent=False)),
     path("worlds/", include("challenge.urls")),
     path("admin/", admin.site.urls),
 ]
