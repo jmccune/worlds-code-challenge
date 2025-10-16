@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D3.js Timeline Visualization</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        .timeline-container {
+            margin-top: 40px;
+        }
+        .timeline-bar {
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .timeline-bar:hover {
+            opacity: 0.8;
+        }
+        .tooltip {
+            position: absolute;
+            padding: 8px;
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            pointer-events: none;
+            font-size: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .axis-label {
+            font-size: 12px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h2>Tagged Time Periods Timeline</h2>
+    <div id="timeline"></div>
+
+    <script>
+        // Sample data in the format [tag, start_time, end_time]
+const timelineData = [
+    ["Project A", "2023-01-01", "2023-03-15"],
+    ["Task 1", "2023-01-10", "2023-02-05"],
+    ["Task 2", "2023-02-01", "2023-03-01"],
+    ["Project B", "2023-02-15", "2023-05-20"],
+    ["Project A", "2023-03-17", "2023-03-31"],
+    ["Task 3", "2023-03-10", "2023-04-15"],
+    ["Meeting", "2023-03-15", "2023-03-16"],
+    ["Task 4", "2023-04-01", "2023-05-10"]
+];
+
+// Configuration
+const config = {
+    width: 1200,
+    height: 300,
+    margin: { top: 50, right: 50, bottom: 50, left: 150 },
+    barHeight: 20,
+    barPadding: 5,
+    colors: d3.scaleOrdinal(d3.schemeCategory10)
+};
+
+// Parse dates
+const parseDate = d3.timeParse("%Y-%m-%d");
+const formatDate = d3.timeFormat("%b %d, %Y");
+
+// Process the data
+const data = timelineData.map((d, i) => ({
+    id: i,
+    tag: d[0],
+    start: parseDate(d[1]),
+    end: parseDate(d[2])
+}));
+
+// Calculate actual dimensions
+const width = config.width - config.margin.left - config.margin.right;
+const height = config.height - config.margin.top - config.margin.bottom;
+
+// Create SVG
+const svg = d3.select("#timeline")
+    .append("svg")
+    .attr("width", config.width)
+    .attr("height", config.height)
+    .append("g")
+    .attr("transform", `translate(${config.margin.left}, ${config.margin.top})`);
+
+// Create tooltip
+const tooltip = d3.select("body")
+    .append("div")
+    .attr("class", "tooltip")
+    .style("opacity", 0);
+
+// Set time scale
+const timeScale = d3.scaleTime()
+    .domain([
+        d3.min(data, d => d.start),
+        d3.max(data, d => d.end)
+    ])
+    .range([0, width]);
+
+// Create x-axis
+const xAxis = d3.axisBottom(timeScale);
+
+svg.append("g")
+    .attr("class", "x-axis")
+    .attr("transform", `translate(0, ${height})`)
+    .call(xAxis);
+
+// Add x-axis label
+svg.append("text")
+    .attr("class", "axis-label")
+    .attr("x", width / 2)
+    .attr("y", height + 40)
+    .style("text-anchor", "middle")
+    .text("Time Period");
+
+// Create timeline bars
+const timelineBars = svg.selectAll(".timeline-bar")
+    .data(data)
+    .enter()
+    .append("g")
+    .attr("class", "timeline-item");
+
+// Add the bars
+timelineBars.append("rect")
+    .attr("class", "timeline-bar")
+    .attr("x", d => timeScale(d.start))
+    .attr("y", (d, i) => i * (config.barHeight + config.barPadding))
+    .attr("width", d => timeScale(d.end) - timeScale(d.start))
+    .attr("height", config.barHeight)
+    .attr("fill", d => config.colors(d.tag))
+    .attr("rx", 3)  // Rounded corners
+    .on("mouseover", function(event, d) {
+        tooltip.transition()
+            .duration(200)
+            .style("opacity", .9);
+        tooltip.html(`
+            <strong>${d.tag}</strong><br/>
+            Start: ${formatDate(d.start)}<br/>
+            End: ${formatDate(d.end)}<br/>
+            Duration: ${Math.round((d.end - d.start) / (24 * 60 * 60 * 1000))} days
+        `)
+            .style("left", (event.pageX + 10) + "px")
+            .style("top", (event.pageY - 28) + "px");
+    })
+    .on("mouseout", function() {
+        tooltip.transition()
+            .duration(500)
+            .style("opacity", 0);
+    });
+
+// Add the labels
+timelineBars.append("text")
+    .attr("x", -5)
+    .attr("y", (d, i) => i * (config.barHeight + config.barPadding) + config.barHeight / 2 + 4)
+    .attr("text-anchor", "end")
+    .text(d => d.tag)
+    .style("font-size", "12px");
+
+// Add a vertical line for "today"
+const today = new Date();
+if (today >= timeScale.domain()[0] && today <= timeScale.domain()[1]) {
+    svg.append("line")
+        .attr("x1", timeScale(today))
+        .attr("y1", 0)
+        .attr("x2", timeScale(today))
+        .attr("y2", height)
+        .attr("stroke", "red")
+        .attr("stroke-width", 2)
+        .attr("stroke-dasharray", "5,5");
+
+    svg.append("text")
+        .attr("x", timeScale(today))
+        .attr("y", -10)
+        .attr("text-anchor", "middle")
+        .text("Today")
+        .style("font-size", "10px")
+        .style("fill", "red");
+}
+    </script>
+</body>
+</html>

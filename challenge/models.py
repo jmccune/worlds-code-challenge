@@ -26,7 +26,10 @@ class Track(models.Model):
                                      null=True)
     end_time = models.DateTimeField("date captured into our local db",null=True)
     num_detections = models.IntegerField(null=True)
-    aggregation_query = models.ForeignKey("AggregationQuery", on_delete=models.CASCADE, null=True)
+    aggregation_query = models.ForeignKey("AggregationQuery", on_delete=models.CASCADE, db_index=True, null=True, related_name="tracks")
+
+    def __str__(self):
+        return f"Track: {self.cql_node}  {self.tag} {self.start_time} {self.end_time} {self.num_detections}"
 
 class AggregationQuery(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -35,3 +38,6 @@ class AggregationQuery(models.Model):
     start_time = models.DateTimeField("date query started",null=True)
     end_time = models.DateTimeField("date completed", null=True)
     result = models.JSONField(default=None, null=True)
+
+    def __str__(self):
+        return f"AggregationQuery: {self.name} {self.parameters}"

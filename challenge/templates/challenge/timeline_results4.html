@@ -1,0 +1,293 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>D3.js Timeline Visualization</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        .timeline-container {
+            margin-top: 40px;
+        }
+        .timeline-bar {
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .timeline-bar:hover {
+            opacity: 0.8;
+        }
+        .tooltip {
+            position: absolute;
+            padding: 8px;
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            pointer-events: none;
+            font-size: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .axis-label {
+            font-size: 12px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h2>Tagged Time Periods Timeline</h2>
+    <div id="timeline"></div>
+
+    <script>
+    // Sample data in the format [tag, start_time, end_time]
+// Time format is "HH:MM" in 24-hour notation
+<!--const timelineData = [-->
+<!--    ["Morning Meeting", "09:00", "09:30"],-->
+<!--    ["Email Review", "09:30", "10:15"],-->
+<!--    ["Project A Work", "10:15", "12:00"],-->
+<!--    ["Lunch Break", "12:00", "13:00"],-->
+<!--    ["Project A Work", "13:00", "14:30"],-->
+<!--    ["Team Meeting", "14:30", "15:30"],-->
+<!--    ["Project B Work", "15:30", "17:00"],-->
+<!--    ["Email Review", "17:00", "17:30"],-->
+<!--    ["Project B Work", "17:30", "18:30"]-->
+<!--];-->
+
+const timelineData = [
+    ["Morning Date", "09:00", "09:05"],
+    ["Email Review", "09:01", "9:10"],
+    ["Project A Work", "09:15", "09:45"],
+    ["Lunch Break", "10:00", "10:15"],
+    ["Project A Work", "10:12", "10:13"],
+    ["Team Meeting", "10:14", "10:17"]
+];
+
+
+// Configuration
+const config = {
+    width: 1200,
+    height: 400,
+    margin: { top: 50, right: 50, bottom: 70, left: 150 },
+    barHeight: 20,
+    barPadding: 5,
+    colors: d3.scaleOrdinal(d3.schemeCategory10),
+    dayStartHour: 8, // 8 AM
+    dayEndHour: 10   // 7 PM
+};
+
+// Parse time function (converts "HH:MM" to Date object)
+function parseTimeOfDay(timeStr) {
+    const [hours, minutes] = timeStr.split(':').map(Number);
+
+    // Create a base date and set the time
+    const date = new Date();
+    date.setHours(hours, minutes, 0, 0);
+
+    return date;
+}
+
+// Format time for display
+const formatTime = d3.timeFormat("%I:%M %p"); // 12-hour format with AM/PM
+
+// Process the data
+const parsedData = timelineData.map((d, i) => ({
+    id: i,
+    tag: d[0],
+    start: parseTimeOfDay(d[1]),
+    end: parseTimeOfDay(d[2])
+}));
+
+// Group data by tag to consolidate same tags
+const uniqueTags = Array.from(new Set(parsedData.map(d => d.tag)));
+const groupedData = uniqueTags.map(tag => {
+    return {
+        tag: tag,
+        periods: parsedData.filter(d => d.tag === tag)
+    };
+});
+
+// Calculate actual dimensions
+const width = config.width - config.margin.left - config.margin.right;
+const height = uniqueTags.length * (config.barHeight + config.barPadding);
+const totalHeight = height + config.margin.top + config.margin.bottom;
+
+// Create SVG
+const svg = d3.select("#timeline")
+    .append("svg")
+    .attr("width", config.width)
+    .attr("height", totalHeight)
+    .append("g")
+    .attr("transform", `translate(${config.margin.left}, ${config.margin.top})`);
+
+// Create tooltip
+const tooltip = d3.select("body")
+    .append("div")
+    .attr("class", "tooltip")
+    .style("opacity", 0);
+
+// Set time scale for hours of the day
+const timeScale = d3.scaleTime()
+    .domain([
+        parseTimeOfDay(`${config.dayStartHour}:00`),
+        parseTimeOfDay(`${config.dayEndHour}:00`)
+    ])
+    .range([0, width]);
+
+// Create x-axis with hour ticks
+const xAxis = d3.axisBottom(timeScale)
+    .ticks(d3.timeHour.every(1))
+    .tickFormat(d3.timeFormat("%I %p")); // 12-hour format
+
+svg.append("g")
+    .attr("class", "x-axis")
+    .attr("transform", `translate(0, ${height})`)
+    .call(xAxis)
+    .selectAll("text")
+    .style("text-anchor", "middle")
+    .attr("dx", "0")
+    .attr("dy", "20")
+    .attr("transform", "rotate(0)");
+
+// Add x-axis label
+svg.append("text")
+    .attr("class", "axis-label")
+    .attr("x", width / 2)
+    .attr("y", height + 50)
+    .style("text-anchor", "middle")
+    .text("Time of Day");
+
+// Add half-hour marks
+const halfHourTicks = [];
+for (let hour = config.dayStartHour; hour < config.dayEndHour; hour++) {
+    halfHourTicks.push(parseTimeOfDay(`${hour}:30`));
+}
+
+svg.selectAll(".half-hour-tick")
+    .data(halfHourTicks)
+    .enter()
+    .append("line")
+    .attr("class", "time-marker")
+    .attr("x1", d => timeScale(d))
+    .attr("y1", 0)
+    .attr("x2", d => timeScale(d))
+    .attr("y2", height);
+
+svg.selectAll(".half-hour-label")
+    .data(halfHourTicks)
+    .enter()
+    .append("text")
+    .attr("class", "time-label")
+    .attr("x", d => timeScale(d))
+    .attr("y", height + 15)
+    .attr("text-anchor", "middle")
+    .text(d => `:${d.getMinutes()}`);
+
+// Create timeline rows
+const timelineRows = svg.selectAll(".timeline-row")
+    .data(groupedData)
+    .enter()
+    .append("g")
+    .attr("class", "timeline-row")
+    .attr("transform", (d, i) => `translate(0, ${i * (config.barHeight + config.barPadding)})`);
+
+// Add row labels
+timelineRows.append("text")
+    .attr("x", -5)
+    .attr("y", config.barHeight / 2 + 4)
+    .attr("text-anchor", "end")
+    .text(d => d.tag)
+    .style("font-size", "12px")
+    .style("font-weight", "bold");
+
+// Function to calculate duration in minutes
+function durationMinutes(start, end) {
+    return (end - start) / (1000 * 60);
+}
+
+// Add bars for each period within the row
+timelineRows.each(function(rowData, rowIndex) {
+    d3.select(this)
+        .selectAll(".timeline-bar")
+        .data(rowData.periods)
+        .enter()
+        .append("rect")
+        .attr("class", "timeline-bar")
+        .attr("x", d => timeScale(d.start))
+        .attr("y", 0)
+        .attr("width", d => Math.max(timeScale(d.end) - timeScale(d.start), 1)) // Ensure minimum width
+        .attr("height", config.barHeight)
+        .attr("fill", d => config.colors(rowData.tag))
+        .attr("rx", 3)  // Rounded corners
+        .attr("opacity", 0.9)
+        .on("mouseover", function(event, d) {
+            tooltip.transition()
+                .duration(200)
+                .style("opacity", .9);
+            tooltip.html(`
+                <strong>${rowData.tag}</strong><br/>
+                Start: ${formatTime(d.start)}<br/>
+                End: ${formatTime(d.end)}<br/>
+                Duration: ${durationMinutes(d.start, d.end)} minutes
+            `)
+                .style("left", (event.pageX + 10) + "px")
+                .style("top", (event.pageY - 28) + "px");
+
+            // Highlight the current bar
+            d3.select(this)
+                .attr("opacity", 1)
+                .attr("stroke", "#333")
+                .attr("stroke-width", 1);
+        })
+        .on("mouseout", function() {
+            tooltip.transition()
+                .duration(500)
+                .style("opacity", 0);
+
+            // Restore original appearance
+            d3.select(this)
+                .attr("opacity", 0.9)
+                .attr("stroke", "none");
+        });
+});
+
+// Add vertical gridlines for each hour
+const gridlines = d3.axisBottom(timeScale)
+    .ticks(d3.timeHour.every(1))
+    .tickSize(-height)
+    .tickFormat("");
+
+svg.append("g")
+    .attr("class", "grid")
+    .attr("transform", `translate(0, ${height})`)
+    .call(gridlines)
+    .selectAll("line")
+    .style("stroke", "#e0e0e0");
+
+// Add a vertical line for current time if within the displayed time range
+const now = new Date();
+const currentTime = new Date();
+currentTime.setHours(now.getHours(), now.getMinutes(), 0, 0);
+
+if (currentTime >= timeScale.domain()[0] && currentTime <= timeScale.domain()[1]) {
+    svg.append("line")
+        .attr("x1", timeScale(currentTime))
+        .attr("y1", -10)
+        .attr("x2", timeScale(currentTime))
+        .attr("y2", height)
+        .attr("stroke", "red")
+        .attr("stroke-width", 2);
+
+    svg.append("text")
+        .attr("x", timeScale(currentTime))
+        .attr("y", -15)
+        .attr("text-anchor", "middle")
+        .text("Now")
+        .style("font-size", "10px")
+        .style("fill", "red");
+}
+    </script>
+</body>
+</html>

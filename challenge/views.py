@@ -3,6 +3,7 @@ from django.shortcuts import render
 
 from challenge.forms import QueryForm
 from challenge.models import Datasource
+from challenge.pages.aggregation_results_views import present_results, timeline_results
 from graphdata.aggregator.do_run_aggregation import do_small_verification_run_aggregation
 from graphdata.load_datasources import load_datasources
 
@@ -27,7 +28,14 @@ def baseview(request):
     context = {}
     return render(request, "challenge/base.html", context)
 
-def aggregation_query_view(request):
+def aggregation_results_view(request, id:str):
+    return present_results(request,id)
+
+def timeline_view(request, id:str):
+    return timeline_results(request,id)
+
+#Deprecated
+def aggregation_query_generation_view(request):
     results=None
 
     if request.method == "POST":
