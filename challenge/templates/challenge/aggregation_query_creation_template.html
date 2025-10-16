@@ -2,16 +2,17 @@
 
 {% block content %}
 <div class="container mt-4">
-    <h2>Query Data</h2>
+    <h2> Aggregation Creation Form </h2>
 
     <form method="post" id="queryForm" name="QueryForm" class="mb-4">
         {% csrf_token %}
 
-        {{ form.errors }}
-        {{ form.non_field_errors }}
-
-
-
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="queryName" class="form-label">Query Name:</label>
+                <input type="text" class="form-control" id="queryName" name="queryName" required>
+            </div>
+        </div>
         <div class="row">
             <div class="col-md-3 mb-3">
                 <label for="pageSize" class="form-label">Page Size:</label>
@@ -39,7 +40,11 @@
         </div>
     </form>
 
-    <h4> Note: Larger queries longer to execute and pull/aggregate the data. </h4>
+    <h4> Note: </h4>
+    <ul>
+        <li> Larger queries longer to execute and pull/aggregate the data.</li>
+        <li> You will be taken to a page to view completed queries...</li>
+    </ul>
 </div>
 
 <script>

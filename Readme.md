@@ -45,6 +45,7 @@ using DJango's tooling.
  * Testing
  * Productionization
  * Making this all user friendly all in the UI.
+ * Using threading to allow the query creation to happen in the background.
 
 # TODO:
  * The docker only runs in development mode and would need to be productionized.

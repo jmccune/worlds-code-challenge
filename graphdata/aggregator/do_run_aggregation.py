@@ -24,3 +24,19 @@ def do_small_verification_run_aggregation():
     aggregator.do_query_paging_aggregation()
 
 
+def do_general_run_aggregation(job_data):
+    aggregation_query = AggregationQuery()
+    aggregation_query.name = job_data["queryName"]
+    from_time = datetime.fromisoformat(job_data["startTime"]+"+00")
+    to_time = from_time + timedelta(minutes=int(job_data["duration"]))
+    aggregation_query.parameters = {
+        "$PAGESIZE": job_data["pageSize"],
+        "$FROM_TIME": from_time.isoformat(timespec="milliseconds"),
+        "$TO_TIME": to_time.isoformat(timespec="milliseconds")
+    }
+
+    print(f"Saving Aggregation Query: {aggregation_query}")
+    aggregation_query.save()
+
+    aggregator = SingleRunAggregator(aggregation_query)
+    aggregator.do_query_paging_aggregation()
