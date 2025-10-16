@@ -32,7 +32,8 @@ def aggregation_results_view(request, id:str):
         'tracks': tracks,
         'num_records': query_info.tracks.count(),
         'start_time': start_time,
-        'end_time': end_time
+        'end_time': end_time,
+        'tag_counts': query_info.result['tag_counts']
     }
 
     return render(request, "challenge/aggregation_results_with_timeline.html", context)

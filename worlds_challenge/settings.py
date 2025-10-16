@@ -55,7 +55,7 @@ ROOT_URLCONF = "worlds_challenge.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": ['challenge/templates','challenge/templates/challenge'],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
