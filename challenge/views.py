@@ -7,7 +7,7 @@ from django.shortcuts import render
 from django.db.models import Min, Max
 from challenge.forms import QueryForm
 from challenge.models import Datasource, AggregationQuery
-from graphdata.aggregator.do_run_aggregation import do_small_verification_run_aggregation, do_general_run_aggregation
+from graphdata.aggregator.do_run_aggregation import do_general_run_aggregation
 from graphdata.load_datasources import load_datasources
 
 
@@ -47,9 +47,19 @@ def aggregation_query_creation_view(request):
     if request.method == "POST":
         # create a form instance and populate it with data from the request:
         form = QueryForm(request.POST)
-        print(f"FORM: {json.dumps(form.data)}")
 
-        do_general_run_aggregation(form.data)
+        data = form.data.copy()
+        if 'filterTerms' in data:
+            print('FILTER TERMS: ')
+            print(data['filterTerms'])
+            trimmed_filterterms = data['filterTerms'].strip()
+            print(len(trimmed_filterterms))
+            if len(trimmed_filterterms) > 0:
+                data['filterTerms'] = json.loads(trimmed_filterterms)
+            else:
+                data['filterTerms'] = None
+
+        do_general_run_aggregation(data)
 
         # check whether it's valid:
         if form.is_valid():

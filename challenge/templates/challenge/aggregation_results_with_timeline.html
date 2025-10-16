@@ -72,7 +72,9 @@
                     <i class="bi bi-gear"></i> Parameters
                 </h5>
                 <div class="bg-light p-3 rounded code-block">
-                    <pre class="mb-0"><code>{{ query.parameters }}</code></pre>
+                    <pre class="mb-0">
+                        <textarea readonly="true" rows="3" cols="100">{{ query.parameters }}</textarea>
+                    </pre>
                 </div>
             </div>
 
@@ -82,7 +84,7 @@
                     <i class="bi bi-table"></i> FULL Result Data JSON as Text
                 </h5>
                 <div class="bg-light p-3 rounded code-block overflow-auto" style="max-height: 400px;">
-                    <pre class="mb-0"><textarea rows="6" cols="100">{{ query.result }}</textarea></pre>
+                    <pre class="mb-0"><textarea readonly="true" rows="6" cols="100">{{ query.result }}</textarea></pre>
                 </div>
             </div>
         </div>

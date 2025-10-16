@@ -54,7 +54,11 @@ class SingleRunAggregator(PagerHandler):
 
         self.filter_terms = aggregator_query.parameters.get(FILTER_TERMS, {})
         self.filter_expressions = {}
+        if self.filter_terms is None:
+            self.filter_terms = {}
+
         for k, v in self.filter_terms.items():
+            print(f"FILTER TERMS: {k} = {v}")
             self.filter_expressions[k] = parse(k)
 
         # Need it to have an ID.
@@ -105,7 +109,8 @@ class SingleRunAggregator(PagerHandler):
                     if node_value not in v:
                         return False
             return True
-        return nodes
+
+        return list(filter(apply_filter_expressions, nodes))
 
     def __process_track(self, track:Dict[str, Any]):
         # Get pertinent Info

@@ -6,4 +6,5 @@ class QueryForm(forms.Form):
     pageSize = forms.NumberInput()
     startTime = forms.DateTimeField(label="Start Time")
     duration = forms.NumberInput()
+    filterTerms = forms.CharField(label="Filter Terms", required=False)
 
